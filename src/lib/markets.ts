@@ -127,18 +127,40 @@ async function kalshiMarket(id: string): Promise<Market | null> {
 type PMarket = Record<string, unknown>;
 
 function polyOutcome(m: PMarket): Outcome {
+  return polyOutcomes(m)[0];
+}
+
+/** One market can be Yes/No or two named sides (e.g. Knicks vs Cavaliers). Returns YES-style rows. */
+function polyOutcomes(m: PMarket): Outcome[] {
+  const names = jsonList(m.outcomes);
   const prices = jsonList(m.outcomePrices).map((p) => parseFloat(p));
   const bid = f(m.bestBid);
-  return {
-    id: String(m.slug ?? m.id ?? ""),
-    name: String(m.groupItemTitle || m.question || "Yes"),
+  const ask = f(m.bestAsk);
+  const label = String(m.groupItemTitle || "");
+  const isYesNo = names.length === 2 && names[0].toLowerCase() === "yes" && names[1].toLowerCase() === "no";
+  const first: Outcome = {
+    id: `${String(m.slug ?? m.id ?? "")}-0`,
+    name: isYesNo || names.length === 0 ? label || String(m.question || "Yes") : label ? `${label}: ${names[0]}` : names[0],
     yesBid: bid,
-    yesAsk: f(m.bestAsk),
-    noAsk: bid !== null ? Math.round((1 - bid) * 1000) / 1000 : null,
+    yesAsk: ask,
+    noAsk: bid !== null ? round3(1 - bid) : null,
     last: Number.isFinite(prices[0]) ? prices[0] : f(m.lastTradePrice),
     volume: f(m.volumeNum ?? m.volume),
   };
+  if (isYesNo || names.length !== 2) return [first];
+  const second: Outcome = {
+    id: `${String(m.slug ?? m.id ?? "")}-1`,
+    name: label ? `${label}: ${names[1]}` : names[1],
+    yesBid: ask !== null ? round3(1 - ask) : null,
+    yesAsk: bid !== null ? round3(1 - bid) : null,
+    noAsk: ask,
+    last: Number.isFinite(prices[1]) ? prices[1] : null,
+    volume: first.volume,
+  };
+  return [first, second];
 }
+
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 async function polymarketMarket(slug: string, sub?: string): Promise<Market | null> {
   if (sub === "__market__") {
@@ -150,7 +172,7 @@ async function polymarketMarket(slug: string, sub?: string): Promise<Market | nu
       url: `https://polymarket.com/market/${slug}`,
       closes: (m.endDate as string) ?? null,
       rules: String(m.description ?? ""),
-      outcomes: [polyOutcome(m)],
+      outcomes: polyOutcomes(m),
     };
   }
   const ev = (await getJson(`${GAMMA}/events/slug/${encodeURIComponent(slug)}`)) as
@@ -159,14 +181,14 @@ async function polymarketMarket(slug: string, sub?: string): Promise<Market | nu
   if (!ev) return null;
   let markets = (ev.markets ?? []).filter((m) => !m.closed);
   if (sub) markets = markets.filter((m) => m.slug === sub).length ? markets.filter((m) => m.slug === sub) : markets;
-  markets = markets.sort((a, b) => (polyOutcome(b).last ?? 0) - (polyOutcome(a).last ?? 0)).slice(0, 12);
+  // Keep Polymarket's own order: the main market (moneyline, headline question) comes first.
   return {
     platform: "polymarket",
     title: String(ev.title ?? slug),
     url: `https://polymarket.com/event/${slug}`,
     closes: (ev.endDate as string) ?? (markets[0]?.endDate as string) ?? null,
     rules: String(ev.description ?? markets[0]?.description ?? ""),
-    outcomes: markets.map(polyOutcome),
+    outcomes: markets.flatMap(polyOutcomes).slice(0, 12),
   };
 }
 
@@ -181,31 +203,34 @@ export async function getMarket(url: string): Promise<Market | null> {
 export async function scanKalshi(): Promise<ScanRow[]> {
   "use cache";
   cacheLife("minutes");
-  const data = (await getJson(`${KALSHI}/events?status=open&with_nested_markets=true&limit=200`)) as {
-    events?: (Record<string, unknown> & { markets?: KMarket[] })[];
-  } | null;
+  const now = Math.floor(Date.now() / 1000);
+  const window = `mve_filter=exclude&limit=1000&min_close_ts=${now}&max_close_ts=${now + 7 * 86400}`;
+  // Some status + timestamp filter combinations are rejected; fall back to timestamps alone.
+  const data = ((await getJson(`${KALSHI}/markets?status=open&${window}`).catch(() => null)) ??
+    (await getJson(`${KALSHI}/markets?${window}`))) as { markets?: KMarket[] } | null;
   const rows: ScanRow[] = [];
-  for (const ev of data?.events ?? []) {
-    for (const m of ev.markets ?? []) {
-      const price = f(m.last_price_dollars);
-      const prev = f(m.previous_price_dollars);
-      const bid = f(m.yes_bid_dollars);
-      const ask = f(m.yes_ask_dollars);
-      const vol = f(m.volume_24h_fp);
-      if (!vol) continue;
-      rows.push({
-        platform: "kalshi",
-        title: String(ev.title ?? m.ticker),
-        outcome: String(m.yes_sub_title ?? ""),
-        url: `https://kalshi.com/markets/${String(ev.series_ticker ?? "").toLowerCase()}/${String(ev.event_ticker ?? "").toLowerCase()}`,
-        category: String(ev.category || categoryFromTicker(String(m.ticker ?? ""))),
-        price,
-        move: price !== null && prev !== null && prev > 0 ? price - prev : null,
-        spread: bid !== null && ask !== null && ask > 0 ? ask - bid : null,
-        volume24h: vol,
-        closes: (m.close_time as string) ?? null,
-      });
-    }
+  for (const m of data?.markets ?? []) {
+    const price = f(m.last_price_dollars);
+    const prev = f(m.previous_price_dollars);
+    const bid = f(m.yes_bid_dollars);
+    const ask = f(m.yes_ask_dollars);
+    const vol = f(m.volume_24h_fp);
+    if (!vol || ["finalized", "determined", "settled", "closed"].includes(String(m.status))) continue;
+    const ticker = String(m.ticker ?? "");
+    const event = String(m.event_ticker ?? "");
+    const series = event.split("-")[0];
+    rows.push({
+      platform: "kalshi",
+      title: String(m.title || event),
+      outcome: String(m.yes_sub_title ?? ""),
+      url: `https://kalshi.com/markets/${series.toLowerCase()}/${event.toLowerCase()}`,
+      category: categoryFromTicker(ticker),
+      price,
+      move: price !== null && prev !== null && prev > 0 ? price - prev : null,
+      spread: bid !== null && ask !== null && ask > 0 ? ask - bid : null,
+      volume24h: vol,
+      closes: (m.close_time as string) ?? null,
+    });
   }
   return rows.sort((a, b) => (b.volume24h ?? 0) - (a.volume24h ?? 0)).slice(0, 150);
 }
@@ -216,16 +241,19 @@ export async function scanPolymarket(): Promise<ScanRow[]> {
   const data = (await getJson(
     `${GAMMA}/markets?active=true&closed=false&order=volume24hr&ascending=false&limit=150`,
   )) as PMarket[] | null;
-  return (data ?? []).map((m) => {
+  const now = Date.now();
+  return (data ?? [])
+    .filter((m) => !m.endDate || new Date(String(m.endDate)).getTime() > now)
+    .map((m) => {
     const o = polyOutcome(m);
     const events = (m.events as { slug?: string; title?: string }[] | undefined) ?? [];
     const evSlug = events[0]?.slug;
     return {
       platform: "polymarket" as const,
       title: String(events[0]?.title ?? m.question ?? ""),
-      outcome: String(m.groupItemTitle ?? ""),
+      outcome: o.name === String(m.question ?? "") ? "" : o.name,
       url: evSlug ? `https://polymarket.com/event/${evSlug}` : `https://polymarket.com/market/${String(m.slug ?? "")}`,
-      category: String(m.category ?? "Other"),
+      category: polyCategory(`${String(events[0]?.title ?? "")} ${String(m.question ?? "")} ${String(m.slug ?? "")}`),
       price: o.last,
       move: f(m.oneDayPriceChange),
       spread: f(m.spread),
@@ -233,6 +261,19 @@ export async function scanPolymarket(): Promise<ScanRow[]> {
       closes: (m.endDate as string) ?? null,
     };
   });
+}
+
+function polyCategory(text: string): string {
+  const t = text.toLowerCase();
+  if (/\bnfl\b|nfl-|\bnba\b|nba-|nhl-|mlb-|cfb-|cbb-|epl|uefa|la liga|serie a|fc\b| vs\.? |champion|super bowl|world cup/.test(t)) return "Sports";
+  if (/bitcoin|btc|ethereum|eth\b|solana|crypto|token|satoshi/.test(t)) return "Crypto";
+  if (/fed\b|fed decision|cpi|inflation|rates?\b|gdp|recession|jobs|unemployment/.test(t)) return "Economics";
+  if (/president|election|nominee|senate|house|governor|mayor|prime minister|trump|parliament/.test(t)) return "Politics";
+  if (/ceasefire|invade|war|iran|russia|ukraine|china|israel|taiwan|regime/.test(t)) return "World";
+  if (/valorant|dota|counter-strike|cs2|league of legends|lol:|esports/.test(t)) return "Esports";
+  if (/movie|box office|album|grammy|oscar|tweets|spotify|netflix/.test(t)) return "Culture";
+  if (/nvidia|openai|apple|tesla|ai\b|ceo|ipo|stock|s&p|nasdaq/.test(t)) return "Companies";
+  return "Other";
 }
 
 // ---- Polymarket wallet history (public data) ----
