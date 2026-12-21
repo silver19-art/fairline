@@ -20,14 +20,25 @@ export async function getHistory(key: string, range: Range): Promise<Point[]> {
 
   if (key.startsWith("polymarket:")) {
     const token = key.slice("polymarket:".length);
-    const fidelity = range === "1d" ? 10 : range === "1w" ? 60 : 240; // minutes per point
-    const res = await fetch(
-      `https://clob.polymarket.com/prices-history?market=${encodeURIComponent(token)}&startTs=${start}&endTs=${end}&fidelity=${fidelity}`,
+    // Data API v2 first (current), then the older CLOB endpoint as a fallback.
+    const bucket = range === "1d" ? 1800 : range === "1w" ? 10800 : 43200;
+    const v2 = await fetch(
+      `https://data-api.polymarket.com/v2/prices-history?token_id=${encodeURIComponent(token)}&interval=${range}&bucket_seconds=${bucket}&limit=1000`,
       { signal: AbortSignal.timeout(12000) },
-    );
-    if (!res.ok) return [];
-    const json = (await res.json()) as { history?: { t: number; p: number }[] };
-    return (json.history ?? []).filter((x) => Number.isFinite(x.p)).map((x) => ({ t: x.t, p: x.p }));
+    ).catch(() => null);
+    if (v2?.ok) {
+      const json = (await v2.json()) as { data?: { timestamp: number; price: number }[] };
+      const pts = (json.data ?? []).filter((x) => Number.isFinite(x.price)).map((x) => ({ t: x.timestamp, p: x.price }));
+      if (pts.length > 1) return pts;
+    }
+    const fidelity = range === "1d" ? 30 : range === "1w" ? 180 : 720;
+    const clob = await fetch(
+      `https://clob.polymarket.com/prices-history?market=${encodeURIComponent(token)}&interval=${range === "1m" ? "max" : range}&fidelity=${fidelity}`,
+      { signal: AbortSignal.timeout(12000) },
+    ).catch(() => null);
+    if (!clob?.ok) return [];
+    const json = (await clob.json()) as { history?: { t: number; p: number }[] };
+    return (json.history ?? []).filter((x) => x.t >= start && Number.isFinite(x.p)).map((x) => ({ t: x.t, p: x.p }));
   }
 
   if (key.startsWith("kalshi:")) {
