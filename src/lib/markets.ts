@@ -14,6 +14,8 @@ export type Outcome = {
   noAsk: number | null;
   last: number | null;
   volume: number | null;
+  /** Key for /api/history: "kalshi:SERIES|TICKER" or "polymarket:TOKEN_ID" */
+  historyKey: string | null;
 };
 
 export type Market = {
@@ -36,6 +38,7 @@ export type ScanRow = {
   spread: number | null;
   volume24h: number | null;
   closes: string | null;
+  historyKey: string | null;
 };
 
 const f = (v: unknown): number | null => {
@@ -82,8 +85,11 @@ export function parseMarketUrl(raw: string): { platform: "kalshi" | "polymarket"
 
 type KMarket = Record<string, unknown>;
 
-function kalshiOutcome(m: KMarket): Outcome {
+function kalshiOutcome(m: KMarket, series = ""): Outcome {
+  const ticker = String(m.ticker ?? "");
+  const ser = series || String(m.event_ticker ?? ticker).split("-")[0];
   return {
+    historyKey: ticker ? `kalshi:${ser}|${ticker}` : null,
     id: String(m.ticker ?? ""),
     name: String(m.yes_sub_title || m.title || m.ticker || "Yes"),
     yesBid: f(m.yes_bid_dollars),
@@ -120,7 +126,7 @@ async function kalshiMarket(id: string): Promise<Market | null> {
     url: `https://kalshi.com/markets/${String(ev?.event?.series_ticker ?? "").toLowerCase()}/${eventTicker.toLowerCase()}`,
     closes: (first.close_time as string) ?? null,
     rules: String(first.rules_primary ?? ""),
-    outcomes: list.map(kalshiOutcome),
+    outcomes: list.map((m) => kalshiOutcome(m, String(ev?.event?.series_ticker ?? ""))),
   };
 }
 
@@ -137,8 +143,11 @@ function polyOutcomes(m: PMarket): Outcome[] {
   const bid = f(m.bestBid);
   const ask = f(m.bestAsk);
   const label = String(m.groupItemTitle || "");
+  const tokens = jsonList(m.clobTokenIds);
+  const key = (i: number) => (tokens[i] ? `polymarket:${tokens[i]}` : null);
   const isYesNo = names.length === 2 && names[0].toLowerCase() === "yes" && names[1].toLowerCase() === "no";
   const first: Outcome = {
+    historyKey: key(0),
     id: `${String(m.slug ?? m.id ?? "")}-0`,
     name: isYesNo || names.length === 0 ? label || String(m.question || "Yes") : label ? `${label}: ${names[0]}` : names[0],
     yesBid: bid,
@@ -149,6 +158,7 @@ function polyOutcomes(m: PMarket): Outcome[] {
   };
   if (isYesNo || names.length !== 2) return [first];
   const second: Outcome = {
+    historyKey: key(1),
     id: `${String(m.slug ?? m.id ?? "")}-1`,
     name: label ? `${label}: ${names[1]}` : names[1],
     yesBid: ask !== null ? round3(1 - ask) : null,
@@ -220,6 +230,7 @@ export async function scanKalshi(): Promise<ScanRow[]> {
     const event = String(m.event_ticker ?? "");
     const series = event.split("-")[0];
     rows.push({
+      historyKey: ticker ? `kalshi:${series}|${ticker}` : null,
       platform: "kalshi",
       title: String(m.title || event),
       outcome: String(m.yes_sub_title ?? ""),
@@ -249,6 +260,7 @@ export async function scanPolymarket(): Promise<ScanRow[]> {
     const events = (m.events as { slug?: string; title?: string }[] | undefined) ?? [];
     const evSlug = events[0]?.slug;
     return {
+      historyKey: o.historyKey,
       platform: "polymarket" as const,
       title: String(events[0]?.title ?? m.question ?? ""),
       outcome: o.name === String(m.question ?? "") ? "" : o.name,

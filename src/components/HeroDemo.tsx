@@ -19,10 +19,10 @@ export function HeroDemo() {
   const side = SIDES[pick];
 
   return (
-    <div className="rounded-3xl bg-card p-4 shadow-[0_30px_80px_-30px_rgba(139,92,246,0.45)] sm:p-5">
+    <div className="rounded-3xl bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between px-1">
         <span className="text-[13px] font-bold text-muted">Ravens @ Steelers, Sunday 1:00</span>
-        <span className="rounded-full bg-brand/20 px-2.5 py-0.5 text-[11px] font-black text-brand">EXAMPLE</span>
+        <span className="text-[12px] font-bold text-muted">Try it</span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {SIDES.map((s, i) => (

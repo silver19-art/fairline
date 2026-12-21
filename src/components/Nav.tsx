@@ -2,23 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./Logo";
 
 const links = [
   { href: "/check", label: "Check", long: "Check a market", icon: "M4 12h16M12 4v16" },
   { href: "/report", label: "Report", long: "Report card", icon: "M5 19V9m7 10V5m7 14v-7" },
   { href: "/scan", label: "Scanner", long: "Scanner", icon: "M4 6h16M4 12h10M4 18h6" },
 ];
-
-export function Logo() {
-  return (
-    <span className="flex items-center gap-2">
-      <span aria-hidden className="grid h-8 w-8 -skew-x-12 place-items-center rounded-md bg-yes text-night">
-        <span className="punch text-[20px] skew-x-12">F</span>
-      </span>
-      <span className="punch-i text-[26px] tracking-tight">FAIRLINE</span>
-    </span>
-  );
-}
 
 export function Nav() {
   const path = usePathname();

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AiNote } from "@/components/AiNote";
 import { PickCard } from "@/components/PickCard";
+import { PriceChart } from "@/components/PriceChart";
 import { Rail } from "@/components/Rail";
 import { Sizing } from "@/components/Sizing";
 import type { Market, Outcome } from "@/lib/markets";
@@ -117,6 +118,10 @@ export function CheckClient() {
               {market.closes ? `, closes ${new Date(market.closes).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}` : ""}
             </p>
             <h2 className="punch mt-1 text-[2.2rem] uppercase">{market.title}</h2>
+          </div>
+
+          <div className="rounded-3xl bg-card p-5 sm:p-6">
+            <PriceChart key={o.id} historyKey={o.historyKey} name={o.name} current={o.last ?? yesAsk} />
           </div>
 
           <div className={`grid gap-3 ${market.outcomes.length > 1 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1"}`}>

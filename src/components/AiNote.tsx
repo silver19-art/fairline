@@ -36,9 +36,9 @@ export function AiNote({ kind, data, label }: { kind: "market" | "report"; data:
           type="button"
           onClick={run}
           disabled={state === "loading"}
-          className="rounded-full bg-brand px-5 py-2.5 text-[14px] font-black text-white transition-transform active:scale-[0.98] disabled:opacity-50"
+          className="rounded-full bg-raise px-5 py-2.5 text-[14px] font-black text-text hover:bg-edge transition-transform active:scale-[0.98] disabled:opacity-50"
         >
-          {state === "loading" ? "Thinking…" : `✦ ${label}`}
+          {state === "loading" ? "Thinking…" : label}
         </button>
       )}
       {state === "off" && (
