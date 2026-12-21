@@ -48,7 +48,7 @@ export function ScanClient() {
     let list = rows.filter((r) => (platform === "all" || r.platform === platform) && (category === "All" || r.category === category));
     // Markets at 0–2¢ or 98–100¢ are effectively decided; keep them out of movers and spreads.
     const live = (r: ScanRow) => r.price !== null && r.price > 0.02 && r.price < 0.98;
-    if (sort === "move") list = list.filter((r) => r.move !== null && live(r)).sort((a, b) => Math.abs(b.move!) - Math.abs(a.move!));
+    if (sort === "move") list = list.filter((r) => r.move !== null && live(r) && (r.volume24h ?? 0) >= 1000).sort((a, b) => Math.abs(b.move!) - Math.abs(a.move!));
     if (sort === "volume") list = [...list].sort((a, b) => (b.volume24h ?? 0) - (a.volume24h ?? 0));
     if (sort === "spread") list = list.filter((r) => r.spread !== null && r.spread > 0 && live(r)).sort((a, b) => b.spread! - a.spread!);
     if (sort === "closing")
