@@ -28,17 +28,17 @@ export function AiNote({ kind, data, label }: { kind: "market" | "report"; data:
   }
 
   return (
-    <div className="border-l-[3px] border-ink pl-4">
+    <div className="rounded-2xl bg-card p-5">
       {text ? (
-        <div className="max-w-[68ch] space-y-3 whitespace-pre-wrap text-[16px] leading-relaxed">{text}</div>
+        <div className="max-w-[68ch] space-y-3 whitespace-pre-wrap text-[15.5px] leading-relaxed text-text/90">{text}</div>
       ) : (
         <button
           type="button"
           onClick={run}
           disabled={state === "loading"}
-          className="text-[15px] font-semibold underline underline-offset-4 disabled:opacity-50"
+          className="rounded-full bg-brand px-5 py-2.5 text-[14px] font-black text-white transition-transform active:scale-[0.98] disabled:opacity-50"
         >
-          {state === "loading" ? "Writing…" : label}
+          {state === "loading" ? "Thinking…" : `✦ ${label}`}
         </button>
       )}
       {state === "off" && (

@@ -12,70 +12,81 @@ type Props = {
   onMultiplier: (n: number) => void;
 };
 
+const KELLY = [
+  { v: 0.25, label: "¼ Kelly" },
+  { v: 0.5, label: "½ Kelly" },
+  { v: 1, label: "Full" },
+];
+
 export function Sizing({ fairYes, yesAsk, noAsk, bankroll, onBankroll, multiplier, onMultiplier }: Props) {
   const s = size(fairYes, yesAsk, noAsk, bankroll, multiplier);
   return (
-    <div>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <label className="text-[14px] font-semibold">
-          Bankroll
-          <span className="mt-1 flex items-center border border-ink/40 focus-within:border-ink">
-            <span className="pl-2.5 text-muted">$</span>
-            <input
-              type="number"
-              min={0}
-              inputMode="decimal"
-              value={bankroll || ""}
-              onChange={(e) => onBankroll(Math.max(0, Number(e.target.value) || 0))}
-              className="w-28 bg-transparent px-1.5 py-2 font-normal outline-none"
-            />
-          </span>
-        </label>
-        <label className="text-[14px] font-semibold">
-          Kelly size
-          <select
-            value={multiplier}
-            onChange={(e) => onMultiplier(Number(e.target.value))}
-            className="mt-1 block border border-ink/40 bg-paper px-2 py-2 font-normal outline-none focus:border-ink"
-          >
-            <option value={0.25}>Quarter Kelly</option>
-            <option value={0.5}>Half Kelly</option>
-            <option value={1}>Full Kelly</option>
-          </select>
-        </label>
-      </div>
-
+    <div className="space-y-4">
       {s ? (
-        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5">
-          <Stat label="Side with the edge" value={`${s.side.toUpperCase()} at ${cents(s.price)}`} tone={s.side} />
-          <Stat label="Edge" value={`${(s.edge * 100).toFixed(1)} pts`} />
-          <Stat label="Expected return" value={`${s.ev >= 0 ? "+" : ""}${pct(s.ev, 1)}`} />
-          <Stat
-            label={`Stake at ${multiplier === 1 ? "full" : multiplier === 0.5 ? "half" : "quarter"} Kelly`}
-            value={`${usd(s.stake)}`}
-            sub={`${s.contracts} contracts, ${pct(s.fullKelly * multiplier, 1)} of bankroll`}
-          />
-        </dl>
+        <div className={`rounded-2xl p-4 ${s.side === "yes" ? "bg-yes/12" : "bg-no/12"}`}>
+          <div className="flex items-center justify-between gap-3">
+            <span className={`punch-i text-[34px] ${s.side === "yes" ? "text-yes" : "text-no"}`}>
+              {s.side.toUpperCase()} {cents(s.price)}
+            </span>
+            <span className={`rounded-full px-3 py-1 text-[13px] font-black ${s.side === "yes" ? "bg-yes text-night" : "bg-no text-night"}`}>
+              +{(s.edge * 100).toFixed(1)} EDGE
+            </span>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Tile label="Bet" value={usd(s.stake)} big />
+            <Tile label="Contracts" value={String(s.contracts)} />
+            <Tile label="Exp. return" value={`+${pct(s.ev, 1)}`} />
+          </div>
+          <p className="mt-3 text-[13px] text-muted">
+            {pct(s.fullKelly * multiplier, 1)} of your bankroll. Pays {usd(s.contracts)} if {s.side.toUpperCase()} hits.
+          </p>
+        </div>
       ) : (
-        <p className="mt-5 border-t border-line pt-5 text-[15px] text-muted">
-          No edge at these prices. Your number sits between the YES ask ({cents(yesAsk)}) and what YES pays after
-          buying NO ({cents(1 - noAsk)}), so either side costs more than you think it&apos;s worth.
-        </p>
+        <div className="rounded-2xl bg-raise p-4">
+          <p className="punch-i text-[28px] text-muted">NO EDGE</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-muted">
+            Your line is between the YES price ({cents(yesAsk)}) and the NO side ({cents(1 - noAsk)}), so both sides cost
+            more than you think they&apos;re worth. Pass, or move your line.
+          </p>
+        </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 rounded-xl bg-raise px-3 py-2 text-[14px] font-bold">
+          <span className="text-muted">Bankroll $</span>
+          <input
+            type="number"
+            min={0}
+            inputMode="decimal"
+            value={bankroll || ""}
+            onChange={(e) => onBankroll(Math.max(0, Number(e.target.value) || 0))}
+            className="w-20 bg-transparent text-text outline-none"
+            aria-label="Bankroll in dollars"
+          />
+        </label>
+        <div className="flex rounded-xl bg-raise p-1" role="group" aria-label="Kelly size">
+          {KELLY.map((k) => (
+            <button
+              key={k.v}
+              type="button"
+              aria-pressed={multiplier === k.v}
+              onClick={() => onMultiplier(k.v)}
+              className={`rounded-lg px-3 py-1.5 text-[13px] font-bold ${multiplier === k.v ? "bg-text text-night" : "text-muted"}`}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
-function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
+function Tile({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
-    <div>
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd
-        className={`wide mt-0.5 text-[22px] font-[750] leading-tight ${tone === "yes" ? "text-yes" : tone === "no" ? "text-no" : ""}`}
-      >
-        {value}
-      </dd>
-      {sub && <dd className="mt-0.5 text-[13px] text-muted">{sub}</dd>}
+    <div className="rounded-xl bg-night/60 px-3 py-2.5">
+      <p className="text-[11px] font-bold text-muted">{label}</p>
+      <p className={`num mt-0.5 leading-none ${big ? "text-[24px]" : "text-[20px]"}`}>{value}</p>
     </div>
   );
 }

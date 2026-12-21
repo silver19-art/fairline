@@ -9,36 +9,28 @@ type Props = {
   label?: string;
 };
 
-/** The 0–100¢ rail: market price vs your number, with the gap shaded. */
+/** Your line vs the market's, on a 0–100 track. */
 export function Rail({ price, fair, onChange, label = "Your chance of YES" }: Props) {
   const lo = Math.min(price, fair);
   const hi = Math.max(price, fair);
-  const gapColor = fair > price ? "bg-yes" : "bg-no";
+  const up = fair > price;
   const pos = (v: number) => `${(v * 100).toFixed(2)}%`;
 
   return (
     <div className="select-none">
-      <div className="relative h-6 text-[13px] font-semibold">
-        <span
-          className="absolute -translate-x-1/2 whitespace-nowrap"
-          style={{ left: `clamp(2.2rem, ${pos(price)}, calc(100% - 2.2rem))` }}
-        >
-          Market {cents(price)}
-        </span>
-      </div>
-      <div className="relative h-11">
-        <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-line" />
-        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-          <div key={t} className="absolute top-1/2 h-3 w-px -translate-y-1/2 bg-muted/40" style={{ left: pos(t) }} />
-        ))}
+      <div className="relative h-12">
+        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-raise" />
         <div
-          className={`absolute top-1/2 h-[9px] -translate-y-1/2 opacity-80 ${gapColor}`}
+          className={`absolute top-1/2 h-2 -translate-y-1/2 rounded-full ${up ? "bg-yes" : "bg-no"}`}
           style={{ left: pos(lo), width: `${((hi - lo) * 100).toFixed(2)}%` }}
         />
-        <div className="absolute top-1/2 h-8 w-[3px] -translate-x-1/2 -translate-y-1/2 bg-ink" style={{ left: pos(price) }} />
         <div
-          className={`absolute top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-paper shadow-[0_0_0_2px_var(--color-ink)] ${
-            fair > price ? "bg-yes" : fair < price ? "bg-no" : "bg-ink"
+          className="absolute top-1/2 h-9 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-text"
+          style={{ left: pos(price) }}
+        />
+        <div
+          className={`absolute top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-night ${
+            up ? "bg-yes glow-yes" : fair < price ? "bg-no glow-no" : "bg-text"
           }`}
           style={{ left: pos(fair) }}
         />
@@ -56,18 +48,13 @@ export function Rail({ price, fair, onChange, label = "Your chance of YES" }: Pr
           />
         )}
       </div>
-      <div className="relative h-6 text-[13px] font-semibold">
-        <span
-          className={`absolute -translate-x-1/2 whitespace-nowrap ${fair > price ? "text-yes" : fair < price ? "text-no" : ""}`}
-          style={{ left: `clamp(2.2rem, ${pos(fair)}, calc(100% - 2.2rem))` }}
-        >
-          You {Math.round(fair * 100)}%
+      <div className="mt-2 flex items-center justify-between text-[13px] font-bold">
+        <span className="text-muted">
+          Market <span className="text-text">{cents(price)}</span>
         </span>
-      </div>
-      <div className="mt-1 flex justify-between text-[12px] text-muted">
-        <span>0¢</span>
-        <span>50¢</span>
-        <span>$1</span>
+        <span className={up ? "text-yes" : fair < price ? "text-no" : "text-muted"}>
+          Your line {Math.round(fair * 100)}%
+        </span>
       </div>
     </div>
   );

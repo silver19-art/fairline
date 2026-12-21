@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AiNote } from "@/components/AiNote";
+import { PickCard } from "@/components/PickCard";
 import { Rail } from "@/components/Rail";
 import { Sizing } from "@/components/Sizing";
 import type { Market, Outcome } from "@/lib/markets";
@@ -78,9 +79,9 @@ export function CheckClient() {
     : "";
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 lg:py-14">
-      <h1 className="wide text-[2.4rem] font-[850] leading-none tracking-[-0.035em]">Check a market</h1>
-      <form onSubmit={load} className="mt-6 flex flex-col gap-2 sm:flex-row">
+    <div className="mx-auto max-w-3xl px-4 py-8 lg:py-12">
+      <h1 className="punch-i text-[3.2rem] uppercase sm:text-[4rem]">Check a market</h1>
+      <form onSubmit={load} className="mt-5 flex gap-2 rounded-2xl bg-card p-2">
         <label htmlFor="url" className="sr-only">
           Market link
         </label>
@@ -88,77 +89,55 @@ export function CheckClient() {
           id="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Paste a kalshi.com or polymarket.com link"
-          className="flex-1 border-2 border-ink px-3 py-3 text-[16px] outline-none placeholder:text-muted/70"
+          placeholder="Paste a Kalshi or Polymarket link"
+          className="min-w-0 flex-1 bg-transparent px-3 py-3 text-[16px] font-semibold outline-none placeholder:text-muted/70"
         />
-        <button type="submit" disabled={loading || !url.trim()} className="bg-ink px-6 py-3 font-semibold text-paper disabled:opacity-40">
-          {loading ? "Loading…" : "Check"}
+        <button
+          type="submit"
+          disabled={loading || !url.trim()}
+          className="rounded-xl bg-yes px-6 py-3 font-black text-night transition-transform active:scale-[0.97] disabled:opacity-40"
+        >
+          {loading ? "…" : "Go"}
         </button>
       </form>
-      {error && <p className="mt-3 text-[15px] text-no">{error}</p>}
+      {error && <p className="mt-3 rounded-xl bg-no/12 px-4 py-3 text-[15px] font-semibold text-no">{error}</p>}
 
       {!market && !error && (
         <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-muted">
-          Open the market on Kalshi or Polymarket and copy the address from your browser. Event pages with several
-          outcomes work too; you&apos;ll pick one.
+          Open the market on Kalshi or Polymarket and copy the link from your browser or the share button. Pages with
+          several outcomes work too: you&apos;ll pick one.
         </p>
       )}
 
       {market && o && (
-        <div className="mt-10 space-y-10">
+        <div className="mt-8 space-y-6">
           <div>
-            <p className="text-[13px] text-muted">
-              {market.platform === "kalshi" ? "Kalshi" : "Polymarket"}
+            <p className="text-[13px] font-bold text-muted">
+              {market.platform === "kalshi" ? "KALSHI" : "POLYMARKET"}
               {market.closes ? `, closes ${new Date(market.closes).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}` : ""}
             </p>
-            <h2 className="wide mt-1 text-[1.7rem] font-[800] leading-tight tracking-[-0.02em]">{market.title}</h2>
+            <h2 className="punch mt-1 text-[2.2rem] uppercase">{market.title}</h2>
           </div>
 
-          {market.outcomes.length > 1 && (
-            <div>
-              <h3 className="text-[15px] font-[750]">Outcomes</h3>
-              <table className="mt-2 w-full border-collapse text-left text-[15px]">
-                <thead>
-                  <tr className="border-b-2 border-ink text-[13px] text-muted">
-                    <th className="py-2 font-medium">Outcome</th>
-                    <th className="py-2 text-right font-medium">Bid</th>
-                    <th className="py-2 text-right font-medium">Ask</th>
-                    <th className="hidden py-2 text-right font-medium sm:table-cell">Last</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {market.outcomes.map((x, i) => (
-                    <tr
-                      key={x.id}
-                      onClick={() => choose(i)}
-                      className={`cursor-pointer border-b border-line ${i === pick ? "bg-wash font-semibold" : "hover:bg-wash/60"}`}
-                    >
-                      <td className="py-2.5 pr-3">
-                        <button type="button" onClick={() => choose(i)} className="text-left" aria-pressed={i === pick}>
-                          {x.name}
-                        </button>
-                      </td>
-                      <td className="py-2.5 text-right">{x.yesBid !== null ? cents(x.yesBid) : "–"}</td>
-                      <td className="py-2.5 text-right">{x.yesAsk !== null ? cents(x.yesAsk) : "–"}</td>
-                      <td className="hidden py-2.5 text-right sm:table-cell">{x.last !== null ? cents(x.last) : "–"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <div className={`grid gap-3 ${market.outcomes.length > 1 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1"}`}>
+            {market.outcomes.map((x, i) => (
+              <PickCard
+                key={x.id}
+                name={x.name}
+                price={x.yesAsk ?? x.last}
+                sub={x.yesBid !== null && x.yesAsk !== null ? `Bid ${cents(x.yesBid)} / Ask ${cents(x.yesAsk)}` : undefined}
+                selected={i === pick}
+                onSelect={() => choose(i)}
+              />
+            ))}
+          </div>
 
-          <div className="border-2 border-ink p-5 sm:p-7">
-            <p className="text-[13px] text-muted">
-              YES ask {cents(yesAsk)}, NO ask {cents(noAsk)}
-              {o.yesBid !== null && o.yesAsk !== null ? `, spread ${Math.round((o.yesAsk - o.yesBid) * 100)}¢` : ""}
-            </p>
-            <p className="wide mt-1 text-[19px] font-[750]">{o.name}</p>
-            <p className="mt-4 text-[14px] text-muted">Where do you put the chance of YES? Drag the dot.</p>
-            <div className="mt-2">
-              <Rail price={yesAsk} fair={fair} onChange={setFair} />
+          <div className="rounded-3xl bg-card p-4 sm:p-5">
+            <p className="px-1 text-[13px] font-bold text-muted">Your line on {o.name}: drag to set it</p>
+            <div className="mt-1 px-1">
+              <Rail price={yesAsk} fair={fair} onChange={setFair} label={`Your chance of ${o.name}`} />
             </div>
-            <div className="mt-6">
+            <div className="mt-5">
               <Sizing
                 fairYes={fair}
                 yesAsk={yesAsk}
@@ -171,15 +150,12 @@ export function CheckClient() {
             </div>
           </div>
 
-          <div>
-            <h3 className="mb-3 text-[15px] font-[750]">Plain-English read</h3>
-            <AiNote key={`${market.title}-${pick}-${fair}`} kind="market" data={aiData} label="Explain this market" />
-          </div>
+          <AiNote key={`${market.title}-${pick}-${fair}`} kind="market" data={aiData} label="Break down this market" />
 
           {market.rules && (
-            <details className="text-[15px]">
-              <summary className="cursor-pointer font-[750]">How it resolves</summary>
-              <p className="mt-2 max-w-[70ch] whitespace-pre-wrap leading-relaxed text-muted">{market.rules}</p>
+            <details className="rounded-2xl bg-card p-5 text-[15px]">
+              <summary className="cursor-pointer font-black">How it resolves</summary>
+              <p className="mt-3 max-w-[70ch] whitespace-pre-wrap leading-relaxed text-muted">{market.rules}</p>
             </details>
           )}
         </div>

@@ -2,18 +2,22 @@
 
 @theme inline {
   --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
-  --color-paper: #ffffff;
-  --color-wash: #f3f4f6;
-  --color-ink: #14161b;
-  --color-muted: #5b6270;
-  --color-line: #e1e4ea;
-  --color-yes: #0b7a5c;
-  --color-no: #c4361b;
+  --color-night: #0d0b1a;
+  --color-card: #17142b;
+  --color-raise: #221e3d;
+  --color-edge: #2f2a52;
+  --color-text: #f4f2ff;
+  --color-muted: #9c97b8;
+  --color-yes: #2be38b;
+  --color-no: #ff5470;
+  --color-brand: #8b5cf6;
+  --color-gold: #ffd166;
 }
 
 html {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-night);
+  color: var(--color-text);
+  color-scheme: dark;
 }
 
 body {
@@ -28,15 +32,35 @@ button {
   font: inherit;
 }
 
-.wide {
-  font-variation-settings: "wdth" 125;
+/* Heavy condensed display type, sportsbook style */
+.punch {
+  font-weight: 900;
+  font-stretch: 68%;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
 }
-.narrow {
-  font-variation-settings: "wdth" 85;
+.punch-i {
+  font-weight: 900;
+  font-stretch: 68%;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+}
+.num {
+  font-weight: 850;
+  font-stretch: 80%;
+  letter-spacing: -0.02em;
+}
+
+.glow-yes {
+  box-shadow: 0 0 0 2px var(--color-yes), 0 10px 40px -10px color-mix(in srgb, var(--color-yes) 55%, transparent);
+}
+.glow-no {
+  box-shadow: 0 0 0 2px var(--color-no), 0 10px 40px -10px color-mix(in srgb, var(--color-no) 55%, transparent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
@@ -45,33 +69,38 @@ input[type="range"].rail-input {
   appearance: none;
   background: transparent;
   width: 100%;
-  height: 44px;
+  height: 48px;
   margin: 0;
   cursor: ew-resize;
 }
 input[type="range"].rail-input::-webkit-slider-runnable-track {
-  height: 44px;
+  height: 48px;
   background: transparent;
 }
 input[type="range"].rail-input::-moz-range-track {
-  height: 44px;
+  height: 48px;
   background: transparent;
 }
 input[type="range"].rail-input::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 22px;
-  height: 44px;
+  width: 28px;
+  height: 48px;
   background: transparent;
 }
 input[type="range"].rail-input::-moz-range-thumb {
-  width: 22px;
-  height: 44px;
+  width: 28px;
+  height: 48px;
   border: 0;
   background: transparent;
+}
+
+input[type="number"]::-webkit-inner-spin-button {
+  opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }

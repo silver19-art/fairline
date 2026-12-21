@@ -74,123 +74,108 @@ export function ReportClient() {
     }
   }
 
+  const grade = report ? gradeFor(report.roi) : null;
+
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 lg:py-14">
-      <h1 className="wide text-[2.4rem] font-[850] leading-none tracking-[-0.035em]">Report card</h1>
-      <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-muted">
-        See what your bets actually returned and whether your prices were right. A 20¢ contract should win about one
-        time in five; this shows whether yours do.
+    <div className="mx-auto max-w-4xl px-4 py-8 lg:py-12">
+      <h1 className="punch-i text-[3.2rem] uppercase sm:text-[4rem]">Report card</h1>
+      <p className="mt-2 max-w-[56ch] text-[16px] leading-relaxed text-muted">
+        Find out what your bets really returned and whether your prices were right. A 20¢ bet should hit about one time
+        in five. Do yours?
       </p>
 
-      <div className="mt-8 flex gap-1" role="tablist" aria-label="Where your bets are">
-        {(["kalshi", "polymarket"] as const).map((s) => (
-          <button
-            key={s}
-            role="tab"
-            aria-selected={source === s}
-            type="button"
-            onClick={() => setSource(s)}
-            className={`px-4 py-2 text-[15px] font-semibold ${source === s ? "bg-ink text-paper" : "bg-wash hover:bg-line"}`}
-          >
-            {s === "kalshi" ? "Kalshi" : "Polymarket"}
-          </button>
-        ))}
-      </div>
+      <div className="mt-6 rounded-3xl bg-card p-4 sm:p-5">
+        <div className="flex gap-1 rounded-xl bg-night p-1" role="tablist" aria-label="Where your bets are">
+          {(["kalshi", "polymarket"] as const).map((s) => (
+            <button
+              key={s}
+              role="tab"
+              aria-selected={source === s}
+              type="button"
+              onClick={() => setSource(s)}
+              className={`flex-1 rounded-lg py-2 text-[14px] font-black ${source === s ? "bg-text text-night" : "text-muted"}`}
+            >
+              {s === "kalshi" ? "Kalshi" : "Polymarket"}
+            </button>
+          ))}
+        </div>
 
-      <div className="border-2 border-ink p-5 sm:p-6">
         {source === "kalshi" ? (
-          <div>
-            <p className="text-[15px] leading-relaxed">
-              On Kalshi, go to Account, then Taxes, and download the transactions CSV for a year. Upload it here. The
-              file stays in your browser.
+          <div className="mt-4">
+            <p className="text-[15px] leading-relaxed text-muted">
+              On Kalshi, open Account, then Taxes, and download the transactions CSV. Upload it here. It never leaves your
+              browser.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <label className="cursor-pointer bg-ink px-5 py-2.5 font-semibold text-paper hover:bg-ink/85">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <label className="cursor-pointer rounded-full bg-yes px-6 py-3 font-black text-night transition-transform active:scale-[0.98]">
                 Upload CSV
                 <input type="file" accept=".csv,text/csv" onChange={onFile} className="sr-only" />
               </label>
               <button
                 type="button"
                 onClick={() => loadCsv(SAMPLE_KALSHI_CSV, "sample history")}
-                className="text-[15px] font-semibold underline underline-offset-4"
+                className="rounded-full bg-raise px-6 py-3 font-black hover:bg-edge"
               >
-                Try it with sample bets
+                Try sample bets
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={loadWallet}>
-            <label htmlFor="wallet" className="text-[15px] leading-relaxed">
-              Paste your Polymarket wallet address. It&apos;s on your profile page and starts with 0x. Polymarket
-              history is public, so no login is needed.
+          <form onSubmit={loadWallet} className="mt-4">
+            <label htmlFor="wallet" className="text-[15px] leading-relaxed text-muted">
+              Paste your Polymarket wallet address (on your profile, starts with 0x). Polymarket history is public, so no
+              login needed.
             </label>
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-3 flex gap-2 rounded-2xl bg-night p-2">
               <input
                 id="wallet"
                 value={wallet}
                 onChange={(e) => setWallet(e.target.value)}
                 placeholder="0x…"
-                className="flex-1 border border-ink/40 px-3 py-2.5 outline-none focus:border-ink"
+                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-semibold outline-none placeholder:text-muted/70"
               />
-              <button type="submit" disabled={loading || !wallet.trim()} className="bg-ink px-5 py-2.5 font-semibold text-paper disabled:opacity-40">
-                {loading ? "Loading…" : "Grade wallet"}
+              <button type="submit" disabled={loading || !wallet.trim()} className="rounded-xl bg-yes px-5 py-2.5 font-black text-night disabled:opacity-40">
+                {loading ? "…" : "Grade"}
               </button>
             </div>
           </form>
         )}
-        {error && <p className="mt-3 text-[15px] text-no">{error}</p>}
+        {error && <p className="mt-3 rounded-xl bg-no/12 px-4 py-3 text-[15px] font-semibold text-no">{error}</p>}
       </div>
 
-      {report && (
-        <div className="mt-12 space-y-12">
-          <div>
-            <p className="text-[13px] text-muted">
-              {report.count} closed bets from {from}
-              {note ? `. ${note}` : ""}
-            </p>
-            <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-6 border-y-2 border-ink py-6 sm:grid-cols-4">
-              <Big label="Profit after fees" value={usd(report.pnl)} tone={report.pnl >= 0 ? "yes" : "no"} />
-              <Big label="Return on money staked" value={`${report.roi >= 0 ? "+" : ""}${pct(report.roi, 1)}`} tone={report.roi >= 0 ? "yes" : "no"} />
-              <Big label="Bets won" value={pct(report.winRate)} sub={`Average price paid ${Math.round(report.avgEntry * 100)}¢`} />
-              <Big label="Fees paid" value={usd(report.fees)} sub={`On ${usd(report.staked)} staked`} />
-            </dl>
+      {report && grade && (
+        <div className="mt-8 space-y-4">
+          <div className="relative overflow-hidden rounded-3xl bg-card p-5 sm:p-7">
+            <div aria-hidden className={`pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full blur-[80px] ${grade.glow}`} />
+            <div className="relative flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[13px] font-bold text-muted">
+                  {report.count} closed bets from {from}
+                  {note ? `. ${note}` : ""}
+                </p>
+                <p className={`num mt-3 text-[3.4rem] leading-none sm:text-[4.2rem] ${report.pnl >= 0 ? "text-yes" : "text-no"}`}>
+                  {report.pnl >= 0 ? "+" : ""}
+                  {usd(report.pnl)}
+                </p>
+                <p className="mt-2 text-[15px] font-bold text-muted">profit after fees</p>
+              </div>
+              <div className={`grid h-24 w-24 shrink-0 place-items-center rounded-2xl sm:h-28 sm:w-28 ${grade.bg}`}>
+                <span className="punch-i text-[4.2rem] text-night sm:text-[5rem]">{grade.letter}</span>
+              </div>
+            </div>
+            <div className="relative mt-6 grid grid-cols-3 gap-2">
+              <Stat label="Return" value={`${report.roi >= 0 ? "+" : ""}${pct(report.roi, 1)}`} tone={report.roi >= 0 ? "yes" : "no"} />
+              <Stat label="Win rate" value={pct(report.winRate)} />
+              <Stat label="Fees" value={usd(report.fees)} />
+            </div>
           </div>
 
-          <section>
-            <h2 className="wide text-[1.45rem] font-[800] tracking-[-0.02em]">Were your prices right?</h2>
-            <p className="mt-1 max-w-[62ch] text-[15px] text-muted">
-              For each price range: how often the price said you&apos;d win (black tick) against how often you did (bar).
-              A bar short of the tick means those bets were overpriced for you.
-            </p>
-            <div className="mt-5 space-y-4">
-              {report.buckets.map((b) => (
-                <div key={b.label} className="grid grid-cols-[5.5rem_1fr_6.5rem] items-center gap-3 text-[14px] sm:grid-cols-[6rem_1fr_9rem]">
-                  <span className="font-semibold">{b.label}</span>
-                  {b.n ? (
-                    <div className="relative h-5 bg-wash">
-                      <div
-                        className={`absolute inset-y-0 left-0 ${b.won >= b.implied ? "bg-yes" : "bg-no"}`}
-                        style={{ width: `${b.won * 100}%` }}
-                      />
-                      <div className="absolute -inset-y-1 w-[3px] -translate-x-1/2 bg-ink" style={{ left: `${b.implied * 100}%` }} />
-                    </div>
-                  ) : (
-                    <div className="h-5 border border-dashed border-line" />
-                  )}
-                  <span className="text-right text-muted">
-                    {b.n ? `won ${Math.round(b.won * 100)}% of ${b.n}` : "no bets"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-
           {report.leaks.length > 0 && (
-            <section>
-              <h2 className="wide text-[1.45rem] font-[800] tracking-[-0.02em]">Where you&apos;re losing money</h2>
-              <ul className="mt-3 max-w-[70ch] space-y-2 text-[16px] leading-relaxed">
+            <section className="rounded-3xl bg-card p-5 sm:p-6">
+              <h2 className="punch-i text-[2rem] uppercase text-no">Leaks</h2>
+              <ul className="mt-3 space-y-2">
                 {report.leaks.map((l) => (
-                  <li key={l} className="border-l-[3px] border-no pl-3">
+                  <li key={l} className="rounded-xl bg-no/10 px-4 py-3 text-[15px] font-semibold leading-relaxed">
                     {l}
                   </li>
                 ))}
@@ -198,111 +183,128 @@ export function ReportClient() {
             </section>
           )}
 
-          <div className="grid gap-12 md:grid-cols-2">
-            <Table
-              title="By category"
-              head={["Category", "Bets", "Profit", "Return"]}
-              rows={report.byCategory.map((c) => [c.category, String(c.n), usd(c.pnl), pct(c.roi, 0)])}
-              tones={report.byCategory.map((c) => c.pnl)}
-            />
-            <Table
-              title="YES vs NO"
-              head={["Side", "Bets", "Profit", "Return"]}
-              rows={report.bySide.map((s) => [s.side.toUpperCase(), String(s.n), usd(s.pnl), pct(s.roi, 0)])}
-              tones={report.bySide.map((s) => s.pnl)}
-            />
-          </div>
-
-          <div className="grid gap-12 md:grid-cols-2">
-            <BetList title="Best bets" bets={report.best} />
-            <BetList title="Worst bets" bets={report.worst} />
-          </div>
-
-          <section>
-            <h2 className="wide mb-3 text-[1.45rem] font-[800] tracking-[-0.02em]">Coach&apos;s read</h2>
-            <AiNote
-              key={from}
-              kind="report"
-              label="Read my report card"
-              data={JSON.stringify({
-                count: report.count,
-                pnl: report.pnl,
-                roi: report.roi,
-                winRate: report.winRate,
-                fees: report.fees,
-                buckets: report.buckets.map(({ label, n, won, implied, pnl }) => ({ label, n, won, implied, pnl })),
-                byCategory: report.byCategory,
-                bySide: report.bySide,
-                leaks: report.leaks,
-              })}
-            />
+          <section className="rounded-3xl bg-card p-5 sm:p-6">
+            <h2 className="punch-i text-[2rem] uppercase">Were your prices right?</h2>
+            <p className="mt-1 text-[14px] text-muted">
+              The white tick is how often each price range should win. The bar is how often yours did.
+            </p>
+            <div className="mt-5 space-y-3">
+              {report.buckets.map((b) => (
+                <div key={b.label} className="grid grid-cols-[4.5rem_1fr_5.5rem] items-center gap-3 text-[14px]">
+                  <span className="font-black">{b.label}</span>
+                  {b.n ? (
+                    <div className="relative h-4 rounded-full bg-raise">
+                      <div
+                        className={`absolute inset-y-0 left-0 rounded-full ${b.won >= b.implied ? "bg-yes" : "bg-no"}`}
+                        style={{ width: `${Math.max(b.won * 100, 2)}%` }}
+                      />
+                      <div className="absolute -inset-y-1.5 w-1 -translate-x-1/2 rounded-full bg-text" style={{ left: `${b.implied * 100}%` }} />
+                    </div>
+                  ) : (
+                    <div className="h-4 rounded-full border border-dashed border-edge" />
+                  )}
+                  <span className="text-right font-bold text-muted">
+                    {b.n ? `${Math.round(b.won * 100)}% of ${b.n}` : "none"}
+                  </span>
+                </div>
+              ))}
+            </div>
           </section>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <Breakdown title="By category" rows={report.byCategory.map((c) => ({ name: c.category, n: c.n, pnl: c.pnl, roi: c.roi }))} />
+            <Breakdown title="YES vs NO" rows={report.bySide.map((s) => ({ name: s.side.toUpperCase(), n: s.n, pnl: s.pnl, roi: s.roi }))} />
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <BetList title="Best hits" bets={report.best} />
+            <BetList title="Worst misses" bets={report.worst} />
+          </div>
+
+          <AiNote
+            key={from}
+            kind="report"
+            label="Coach me on this"
+            data={JSON.stringify({
+              count: report.count,
+              pnl: report.pnl,
+              roi: report.roi,
+              winRate: report.winRate,
+              fees: report.fees,
+              buckets: report.buckets.map(({ label, n, won, implied, pnl }) => ({ label, n, won, implied, pnl })),
+              byCategory: report.byCategory,
+              bySide: report.bySide,
+              leaks: report.leaks,
+            })}
+          />
         </div>
       )}
     </div>
   );
 }
 
-function Big({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "yes" | "no" }) {
+function gradeFor(roi: number) {
+  if (roi >= 0.1) return { letter: "A", bg: "bg-yes", glow: "bg-yes/30" };
+  if (roi >= 0) return { letter: "B", bg: "bg-yes", glow: "bg-yes/20" };
+  if (roi >= -0.1) return { letter: "C", bg: "bg-gold", glow: "bg-gold/20" };
+  if (roi >= -0.25) return { letter: "D", bg: "bg-no", glow: "bg-no/25" };
+  return { letter: "F", bg: "bg-no", glow: "bg-no/30" };
+}
+
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "yes" | "no" }) {
   return (
-    <div>
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className={`wide mt-1 text-[1.9rem] font-[800] leading-none tracking-[-0.02em] ${tone === "yes" ? "text-yes" : tone === "no" ? "text-no" : ""}`}>
-        {value}
-      </dd>
-      {sub && <dd className="mt-1 text-[13px] text-muted">{sub}</dd>}
+    <div className="rounded-xl bg-night/60 px-3 py-3">
+      <p className="text-[11px] font-bold text-muted">{label}</p>
+      <p className={`num mt-1 text-[22px] leading-none ${tone === "yes" ? "text-yes" : tone === "no" ? "text-no" : ""}`}>{value}</p>
     </div>
   );
 }
 
-function Table({ title, head, rows, tones }: { title: string; head: string[]; rows: string[][]; tones: number[] }) {
+function Breakdown({ title, rows }: { title: string; rows: { name: string; n: number; pnl: number; roi: number }[] }) {
   return (
-    <section>
-      <h2 className="wide text-[1.45rem] font-[800] tracking-[-0.02em]">{title}</h2>
-      <table className="mt-3 w-full border-collapse text-left text-[15px]">
-        <thead>
-          <tr className="border-b-2 border-ink text-[13px] text-muted">
-            {head.map((h, i) => (
-              <th key={h} className={`py-2 font-medium ${i ? "text-right" : ""}`}>
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, ri) => (
-            <tr key={r[0]} className="border-b border-line">
-              {r.map((c, i) => (
-                <td
-                  key={i}
-                  className={`py-2.5 ${i ? "text-right" : "font-semibold"} ${i >= 2 ? (tones[ri] >= 0 ? "text-yes" : "text-no") : ""}`}
-                >
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <section className="rounded-3xl bg-card p-5 sm:p-6">
+      <h2 className="punch-i text-[1.7rem] uppercase">{title}</h2>
+      <ul className="mt-3 space-y-2">
+        {rows.map((r) => (
+          <li key={r.name} className="flex items-center justify-between gap-3 rounded-xl bg-night/60 px-4 py-3">
+            <span>
+              <span className="font-black">{r.name}</span>
+              <span className="ml-2 text-[13px] font-semibold text-muted">{r.n} bets</span>
+            </span>
+            <span className="text-right">
+              <span className={`num block text-[18px] leading-none ${r.pnl >= 0 ? "text-yes" : "text-no"}`}>
+                {r.pnl >= 0 ? "+" : ""}
+                {usd(r.pnl)}
+              </span>
+              <span className="text-[12px] font-bold text-muted">{pct(r.roi, 0)} return</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 function BetList({ title, bets }: { title: string; bets: Bet[] }) {
   return (
-    <section>
-      <h2 className="wide text-[1.45rem] font-[800] tracking-[-0.02em]">{title}</h2>
+    <section className="rounded-3xl bg-card p-5 sm:p-6">
+      <h2 className="punch-i text-[1.7rem] uppercase">{title}</h2>
       {bets.length === 0 ? (
         <p className="mt-3 text-[15px] text-muted">None yet.</p>
       ) : (
-        <ul className="mt-3">
+        <ul className="mt-3 space-y-2">
           {bets.map((b, i) => (
-            <li key={`${b.market}-${i}`} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-[15px]">
-              <span className="min-w-0 truncate">
-                <span className="font-semibold">{b.side.toUpperCase()}</span> at {Math.round(b.entry * 100)}¢{" "}
-                <span className="text-muted">{b.title}</span>
+            <li key={`${b.market}-${i}`} className="flex items-center justify-between gap-3 rounded-xl bg-night/60 px-4 py-3">
+              <span className="min-w-0">
+                <span className={`font-black ${b.side === "no" ? "text-no" : "text-yes"}`}>
+                  {b.side.toUpperCase()} {Math.round(b.entry * 100)}¢
+                </span>
+                <span className="block truncate text-[12px] font-semibold text-muted">{b.title}</span>
               </span>
-              <span className={`shrink-0 font-semibold ${b.pnl >= 0 ? "text-yes" : "text-no"}`}>{usd(b.pnl)}</span>
+              <span className={`num shrink-0 text-[18px] ${b.pnl >= 0 ? "text-yes" : "text-no"}`}>
+                {b.pnl >= 0 ? "+" : ""}
+                {usd(b.pnl)}
+              </span>
             </li>
           ))}
         </ul>

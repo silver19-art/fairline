@@ -57,94 +57,100 @@ export function ScanClient() {
   }, [rows, platform, category, sort, now]);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 lg:py-14">
-      <h1 className="wide text-[2.4rem] font-[850] leading-none tracking-[-0.035em]">Scanner</h1>
-      <p className="mt-3 max-w-[64ch] text-[17px] leading-relaxed text-muted">
-        The day&apos;s most traded markets on Kalshi and Polymarket. A big move or a wide spread is a reason to look,
-        not a reason to bet. Click any market to check it against your own number.
+    <div className="mx-auto max-w-6xl px-4 py-8 lg:py-12">
+      <h1 className="punch-i text-[3.2rem] uppercase sm:text-[4rem]">Scanner</h1>
+      <p className="mt-2 max-w-[60ch] text-[16px] leading-relaxed text-muted">
+        Today&apos;s hottest markets on Kalshi and Polymarket. A big move is a reason to look, not a reason to bet. Tap
+        one to set your line.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-b-2 border-ink pb-4">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Sort">
-          {SORTS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={sort === s.id}
-              onClick={() => setSort(s.id)}
-              className={`px-3 py-1.5 text-[14px] font-semibold ${sort === s.id ? "bg-ink text-paper" : "bg-wash hover:bg-line"}`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <label className="text-[14px] font-semibold">
-          <span className="sr-only">Exchange</span>
-          <select
-            value={platform}
-            onChange={(e) => setPlatform(e.target.value as typeof platform)}
-            className="border border-ink/40 bg-paper px-2 py-1.5 font-normal"
+      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Sort">
+        {SORTS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={sort === s.id}
+            onClick={() => setSort(s.id)}
+            className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-black ${sort === s.id ? "bg-yes text-night" : "bg-card text-muted hover:text-text"}`}
           >
-            <option value="all">Both exchanges</option>
-            <option value="kalshi">Kalshi</option>
-            <option value="polymarket">Polymarket</option>
-          </select>
-        </label>
-        <label className="text-[14px] font-semibold">
-          <span className="sr-only">Category</span>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="border border-ink/40 bg-paper px-2 py-1.5 font-normal">
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c === "All" ? "All categories" : c}
-              </option>
-            ))}
-          </select>
-        </label>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <select
+          aria-label="Exchange"
+          value={platform}
+          onChange={(e) => setPlatform(e.target.value as typeof platform)}
+          className="rounded-xl bg-card px-3 py-2 text-[14px] font-bold text-text outline-none"
+        >
+          <option value="all">Both exchanges</option>
+          <option value="kalshi">Kalshi</option>
+          <option value="polymarket">Polymarket</option>
+        </select>
+        <select
+          aria-label="Category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="rounded-xl bg-card px-3 py-2 text-[14px] font-bold text-text outline-none"
+        >
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {c === "All" ? "All categories" : c}
+            </option>
+          ))}
+        </select>
       </div>
 
       {failed.length > 0 && !loading && (
-        <p className="mt-4 text-[15px] text-no">{failed.join(" and ")} didn&apos;t respond. Refresh in a minute.</p>
+        <p className="mt-4 rounded-xl bg-no/12 px-4 py-3 text-[15px] font-semibold text-no">
+          {failed.join(" and ")} didn&apos;t respond. Refresh in a minute.
+        </p>
       )}
-      {loading && <p className="mt-6 text-[15px] text-muted">Loading markets…</p>}
+      {loading && (
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-[150px] animate-pulse rounded-2xl bg-card" />
+          ))}
+        </div>
+      )}
       {!loading && shown.length === 0 && failed.length === 0 && (
         <p className="mt-6 text-[15px] text-muted">Nothing matches those filters. Try another category.</p>
       )}
 
       {shown.length > 0 && (
-        <table className="mt-2 w-full border-collapse text-left text-[15px]">
-          <thead>
-            <tr className="border-b border-line text-[13px] text-muted">
-              <th className="py-2.5 font-medium">Market</th>
-              <th className="py-2.5 text-right font-medium">Price</th>
-              <th className="py-2.5 text-right font-medium">24h move</th>
-              <th className="hidden py-2.5 text-right font-medium md:table-cell">Spread</th>
-              <th className="hidden py-2.5 text-right font-medium sm:table-cell">24h volume</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((r, i) => (
-              <tr key={`${r.url}-${r.outcome}-${i}`} className="border-b border-line align-top hover:bg-wash">
-                <td className="py-3 pr-4">
-                  <a href={`/check?url=${encodeURIComponent(r.url)}`} className="font-semibold hover:underline hover:underline-offset-4">
-                    {r.title}
-                  </a>
-                  <span className="mt-0.5 block text-[13px] text-muted">
-                    {[r.outcome, r.platform === "kalshi" ? "Kalshi" : "Polymarket", r.category].filter(Boolean).join(", ")}
-                    {r.closes ? `, closes ${new Date(r.closes).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((r, i) => (
+            <a
+              key={`${r.url}-${r.outcome}-${i}`}
+              href={`/check?url=${encodeURIComponent(r.url)}`}
+              className="flex flex-col justify-between rounded-2xl bg-card p-4 transition-colors hover:bg-raise"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-black">
+                  <span className="text-muted">{r.platform === "kalshi" ? "KALSHI" : "POLYMARKET"}</span>
+                  <span className="rounded-full bg-raise px-2 py-0.5 text-muted">{r.category}</span>
+                </div>
+                <p className="mt-2 line-clamp-2 text-[16px] font-bold leading-snug">{r.title}</p>
+                {r.outcome && <p className="mt-0.5 truncate text-[13px] font-semibold text-muted">{r.outcome}</p>}
+              </div>
+              <div className="mt-4 flex items-end justify-between gap-2">
+                <span className="num text-[34px] leading-none">{r.price !== null ? cents(r.price) : "–"}</span>
+                <span className="text-right">
+                  {r.move !== null && Math.round(r.move * 100) !== 0 && (
+                    <span className={`block text-[15px] font-black ${r.move > 0 ? "text-yes" : "text-no"}`}>
+                      {r.move > 0 ? "▲" : "▼"} {Math.abs(Math.round(r.move * 100))}¢
+                    </span>
+                  )}
+                  <span className="text-[12px] font-bold text-muted">
+                    {money(r.volume24h)} today
+                    {r.spread !== null ? `, ${Math.round(r.spread * 100)}¢ spread` : ""}
                   </span>
-                </td>
-                <td className="py-3 text-right font-semibold">{r.price !== null ? cents(r.price) : "–"}</td>
-                <td
-                  className={`py-3 text-right font-semibold ${r.move === null || Math.round(r.move * 100) === 0 ? "text-muted" : r.move > 0 ? "text-yes" : "text-no"}`}
-                >
-                  {r.move === null ? "–" : `${r.move > 0 ? "+" : r.move < 0 ? "−" : ""}${Math.abs(Math.round(r.move * 100))}¢`}
-                </td>
-                <td className="hidden py-3 text-right md:table-cell">{r.spread !== null ? cents(r.spread) : "–"}</td>
-                <td className="hidden py-3 text-right sm:table-cell">{money(r.volume24h)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
       )}
     </div>
   );
