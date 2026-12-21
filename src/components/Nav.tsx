@@ -33,7 +33,7 @@ export function Nav() {
           <label htmlFor="global-search" className="sr-only">
             Search markets or paste a link
           </label>
-          <div className="flex items-center gap-2 rounded-lg border border-edge bg-card px-3 focus-within:border-muted">
+          <div className="flex items-center gap-2 rounded-full border border-edge bg-card px-4 focus-within:border-yes">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="shrink-0 text-muted" aria-hidden>
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
@@ -55,7 +55,7 @@ export function Nav() {
                 key={l.href}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-3 py-1.5 text-[14px] font-semibold ${active ? "text-text" : "text-muted hover:text-text"}`}
+                className={`rounded-full px-4 py-1.5 text-[14px] font-black ${active ? "bg-card text-text" : "text-muted hover:text-text"}`}
               >
                 {l.label}
               </Link>

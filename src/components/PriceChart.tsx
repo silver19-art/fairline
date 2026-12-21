@@ -92,7 +92,7 @@ export function PriceChart({ historyKey, name, current }: { historyKey: string |
     <div>
       <p className="text-[14px] font-semibold text-muted">{name}</p>
       <div className="flex items-end gap-3">
-        <NumberTicker value={shown * 100} format={(n) => `${Math.round(n)}¢`} className="text-[44px] font-bold leading-none tabular-nums" />
+        <NumberTicker value={shown * 100} format={(n) => `${Math.round(n)}¢`} className="num text-[52px] leading-none" />
         <span className={`mb-1.5 text-[15px] font-black ${up ? "text-yes" : "text-no"}`}>
           {up ? "▲" : "▼"} {Math.abs(Math.round(change * 100))}¢{" "}
           <span className="font-bold text-muted">{hover !== null ? "" : WORD[range]}</span>

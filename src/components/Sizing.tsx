@@ -23,12 +23,12 @@ export function Sizing({ fairYes, yesAsk, noAsk, bankroll, onBankroll, multiplie
   return (
     <div className="space-y-4">
       {s ? (
-        <div className={`rounded-lg p-3 ${s.side === "yes" ? "bg-yes/10" : "bg-no/10"}`}>
+        <div className={`rounded-2xl p-4 ${s.side === "yes" ? "glow-yes bg-yes/10" : "glow-no bg-no/10"}`}>
           <div className="flex items-center justify-between gap-3">
-            <span className={`text-[22px] font-bold tabular-nums ${s.side === "yes" ? "text-yes" : "text-no"}`}>
+            <span className={`num text-[26px] ${s.side === "yes" ? "text-yes" : "text-no"}`}>
               {s.side.toUpperCase()} {cents(s.price)}
             </span>
-            <span className={`rounded-md px-2 py-1 text-[12px] font-bold ${s.side === "yes" ? "bg-yes text-night" : "bg-no text-night"}`}>
+            <span className={`rounded-full px-2.5 py-1 text-[12px] font-black ${s.side === "yes" ? "bg-yes text-night" : "bg-no text-night"}`}>
               +{(s.edge * 100).toFixed(1)} pt edge
             </span>
           </div>
@@ -42,7 +42,7 @@ export function Sizing({ fairYes, yesAsk, noAsk, bankroll, onBankroll, multiplie
           </p>
         </div>
       ) : (
-        <div className="rounded-lg bg-card p-3">
+        <div className="rounded-xl bg-raise p-3">
           <p className="text-[16px] font-bold">No edge at your line</p>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
             Your line is between the YES price ({cents(yesAsk)}) and the NO side ({cents(1 - noAsk)}), so both sides cost
@@ -52,7 +52,7 @@ export function Sizing({ fairYes, yesAsk, noAsk, bankroll, onBankroll, multiplie
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 rounded-md border border-edge px-3 py-1.5 text-[13px] font-semibold">
+        <label className="flex items-center gap-2 rounded-full bg-raise px-3 py-1.5 text-[13px] font-bold">
           <span className="text-muted">Bankroll $</span>
           <input
             type="number"
@@ -64,14 +64,14 @@ export function Sizing({ fairYes, yesAsk, noAsk, bankroll, onBankroll, multiplie
             aria-label="Bankroll in dollars"
           />
         </label>
-        <div className="flex rounded-md border border-edge p-0.5" role="group" aria-label="Kelly size">
+        <div className="flex rounded-full bg-raise p-0.5" role="group" aria-label="Kelly size">
           {KELLY.map((k) => (
             <button
               key={k.v}
               type="button"
               aria-pressed={multiplier === k.v}
               onClick={() => onMultiplier(k.v)}
-              className={`rounded px-2.5 py-1 text-[12px] font-semibold ${multiplier === k.v ? "bg-text text-night" : "text-muted"}`}
+              className={`rounded-full px-3 py-1 text-[12px] font-black ${multiplier === k.v ? "bg-yes text-night" : "text-muted"}`}
             >
               {k.label}
             </button>
@@ -86,7 +86,7 @@ function Tile({ label, value, big }: { label: string; value: string; big?: boole
   return (
     <div className="rounded-md bg-night/60 px-2.5 py-2">
       <p className="text-[11px] font-bold text-muted">{label}</p>
-      <p className={`mt-0.5 font-bold leading-none tabular-nums ${big ? "text-[20px]" : "text-[17px]"}`}>{value}</p>
+      <p className={`mt-0.5 num leading-none ${big ? "text-[20px]" : "text-[17px]"}`}>{value}</p>
     </div>
   );
 }

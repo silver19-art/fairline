@@ -83,7 +83,7 @@ export function CheckClient() {
     <div className="mx-auto max-w-7xl px-4 py-6">
       {!market && (
         <div className="mx-auto max-w-xl py-10">
-          <h1 className="text-[24px] font-bold">Open a market</h1>
+          <h1 className="punch-i text-[2.8rem] uppercase">Open a market</h1>
           <p className="mt-1 text-[15px] text-muted">
             Paste a Kalshi or Polymarket link, or pick one from the{" "}
             <Link href="/" className="font-semibold text-text underline underline-offset-4">
@@ -105,7 +105,7 @@ export function CheckClient() {
             <button
               type="submit"
               disabled={loading || !url.trim()}
-              className="rounded-lg bg-text px-5 py-2.5 text-[15px] font-bold text-night disabled:opacity-40"
+              className="rounded-full bg-yes px-6 py-2.5 text-[15px] font-black text-night disabled:opacity-40"
             >
               {loading ? "Loading…" : "Open"}
             </button>
@@ -123,7 +123,7 @@ export function CheckClient() {
             </Link>{" "}
             / {market.platform === "kalshi" ? "Kalshi" : "Polymarket"}
           </nav>
-          <h1 className="mt-1 text-[26px] font-bold leading-tight">{market.title}</h1>
+          <h1 className="mt-1 text-[28px] font-black leading-tight">{market.title}</h1>
           {market.closes && (
             <p className="mt-0.5 text-[14px] text-muted">
               Closes {new Date(market.closes).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
@@ -136,7 +136,7 @@ export function CheckClient() {
 
               {market.outcomes.length > 1 && (
                 <section className="mt-8">
-                  <h2 className="text-[17px] font-bold">Outcomes</h2>
+                  <h2 className="punch-i text-[1.7rem] uppercase">Outcomes</h2>
                   <ul className="mt-2 border-t border-edge">
                     {market.outcomes.map((x, i) => (
                       <li key={x.id} className="border-b border-edge">
@@ -155,7 +155,7 @@ export function CheckClient() {
                           <span className="hidden text-[13px] tabular-nums text-muted sm:block">
                             {x.yesBid !== null && x.yesAsk !== null ? `${cents(x.yesBid)} bid / ${cents(x.yesAsk)} ask` : ""}
                           </span>
-                          <span className="text-[17px] font-bold tabular-nums">{x.last !== null ? cents(x.last) : "–"}</span>
+                          <span className="num text-[20px]">{x.last !== null ? cents(x.last) : "–"}</span>
                         </button>
                       </li>
                     ))}
@@ -165,16 +165,16 @@ export function CheckClient() {
 
               {market.rules && (
                 <section className="mt-8">
-                  <h2 className="text-[17px] font-bold">Rules</h2>
+                  <h2 className="punch-i text-[1.7rem] uppercase">Rules</h2>
                   <p className="mt-2 max-w-[70ch] whitespace-pre-wrap text-[14px] leading-relaxed text-muted">{market.rules}</p>
                 </section>
               )}
             </div>
 
             <aside className="space-y-4 lg:sticky lg:top-[72px] lg:self-start">
-              <section className="rounded-xl border border-edge p-4">
+              <section className="rounded-2xl bg-card p-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="text-[15px] font-bold">Your line</h2>
+                  <h2 className="punch-i text-[1.7rem] uppercase">Your line</h2>
                   <span className="truncate text-[13px] text-muted">{o.name}</span>
                 </div>
                 <p className="mt-1 text-[13px] text-muted">
@@ -200,7 +200,7 @@ export function CheckClient() {
                 href={market.url}
                 target="_blank"
                 rel="noreferrer"
-                className="block rounded-xl border border-edge px-4 py-3 text-center text-[14px] font-semibold text-muted hover:text-text"
+                className="block rounded-full bg-yes px-4 py-3.5 text-center text-[15px] font-black text-night transition-transform active:scale-[0.98]"
               >
                 Open on {market.platform === "kalshi" ? "Kalshi" : "Polymarket"}
               </a>
