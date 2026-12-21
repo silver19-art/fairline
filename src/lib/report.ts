@@ -60,6 +60,8 @@ const CATEGORY_PREFIXES: [RegExp, string][] = [
   [/^(KX)?(HIGH|LOW|RAIN|SNOW|TEMP)/, "Weather"],
   [/^(KX)?(BTC|ETH|SOL|XRP|DOGE)/, "Crypto"],
   [/^(KX)?(INX|NASDAQ|SPX|NDX)/, "Stocks"],
+  [/^KX(EFL|SERIE|LIGUE|BUNDES|UCL|UEL|MLS)/, "Soccer"],
+  [/^KX(RT|RTTV|BB|BILLBOARD|SPOTIFY|NETFLIX|OSCAR|GRAMMY|EMMY|BOXOFFICE)/, "Culture"],
   [/^(KX)?(PRES|SENATE|HOUSE|GOV|ELECTION|TRUMP|POTUS|MAYOR)/, "Politics"],
 ];
 

@@ -224,7 +224,7 @@ export async function scanKalshi(): Promise<ScanRow[]> {
       title: String(m.title || event),
       outcome: String(m.yes_sub_title ?? ""),
       url: `https://kalshi.com/markets/${series.toLowerCase()}/${event.toLowerCase()}`,
-      category: categoryFromTicker(ticker),
+      category: scanCategory(categoryFromTicker(ticker)),
       price,
       move: price !== null && prev !== null && prev > 0 ? price - prev : null,
       spread: bid !== null && ask !== null && ask > 0 ? ask - bid : null,
@@ -262,6 +262,9 @@ export async function scanPolymarket(): Promise<ScanRow[]> {
     };
   });
 }
+
+const SPORTS = new Set(["Football", "Basketball", "Baseball", "Hockey", "Soccer", "Other sports"]);
+const scanCategory = (c: string) => (SPORTS.has(c) ? "Sports" : c);
 
 function polyCategory(text: string): string {
   const t = text.toLowerCase();
