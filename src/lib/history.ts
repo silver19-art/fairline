@@ -50,7 +50,7 @@ export async function getHistory(key: string, range: Range): Promise<Point[]> {
       const b = num(bid.close_dollars ?? bid.close);
       const a = num(ask.close_dollars ?? ask.close);
       const mid = b !== null && a !== null && a > 0 ? (b + a) / 2 : null;
-      const p = close ?? mid;
+      const p = mid ?? close;
       const t = num(c.end_period_ts);
       if (p !== null && t !== null) out.push({ t, p: p > 1 ? p / 100 : p });
     }

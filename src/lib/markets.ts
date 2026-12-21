@@ -143,7 +143,8 @@ function polyOutcomes(m: PMarket): Outcome[] {
   const bid = f(m.bestBid);
   const ask = f(m.bestAsk);
   const label = String(m.groupItemTitle || "");
-  const tokens = jsonList(m.clobTokenIds);
+  // Token ids are 77-digit numbers: read them as text so JSON number parsing can't round them.
+  const tokens = String(m.clobTokenIds ?? "").match(/\d{20,}/g) ?? [];
   const key = (i: number) => (tokens[i] ? `polymarket:${tokens[i]}` : null);
   const isYesNo = names.length === 2 && names[0].toLowerCase() === "yes" && names[1].toLowerCase() === "no";
   const first: Outcome = {
