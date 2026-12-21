@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-edge/70 pb-24 sm:pb-0">
-          <div className="mx-auto max-w-6xl space-y-2 px-4 py-8 text-[13px] leading-relaxed text-muted">
+          <div className="mx-auto max-w-7xl space-y-2 px-4 py-8 text-[13px] leading-relaxed text-muted">
             <p>
               Fairline is a calculator, not financial advice, and it never places trades. Prices come from Kalshi&apos;s
               and Polymarket&apos;s public data and can lag the live order book. 18+ only. Bet what you can afford to lose.

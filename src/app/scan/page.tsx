@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { ScanClient } from "./ScanClient";
-
-export const metadata: Metadata = { title: "Scanner | Fairline" };
+import { redirect } from "next/navigation";
 
 export default function ScanPage() {
-  return <ScanClient />;
+  redirect("/");
 }

@@ -28,7 +28,7 @@ export function AiNote({ kind, data, label }: { kind: "market" | "report"; data:
   }
 
   return (
-    <div className="rounded-2xl bg-card p-5">
+    <div className="rounded-xl border border-edge p-4">
       {text ? (
         <div className="max-w-[68ch] space-y-3 whitespace-pre-wrap text-[15.5px] leading-relaxed text-text/90">{text}</div>
       ) : (
@@ -36,7 +36,7 @@ export function AiNote({ kind, data, label }: { kind: "market" | "report"; data:
           type="button"
           onClick={run}
           disabled={state === "loading"}
-          className="rounded-full bg-raise px-5 py-2.5 text-[14px] font-black text-text hover:bg-edge transition-transform active:scale-[0.98] disabled:opacity-50"
+          className="w-full rounded-lg bg-card px-4 py-2.5 text-[14px] font-semibold text-text hover:bg-raise transition-transform active:scale-[0.98] disabled:opacity-50"
         >
           {state === "loading" ? "Thinking…" : label}
         </button>

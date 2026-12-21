@@ -90,15 +90,15 @@ export function PriceChart({ historyKey, name, current }: { historyKey: string |
 
   return (
     <div>
-      <p className="text-[14px] font-bold text-muted">{name}</p>
+      <p className="text-[14px] font-semibold text-muted">{name}</p>
       <div className="flex items-end gap-3">
-        <NumberTicker value={shown * 100} format={(n) => `${Math.round(n)}¢`} className="num text-[56px] leading-none" />
+        <NumberTicker value={shown * 100} format={(n) => `${Math.round(n)}¢`} className="text-[44px] font-bold leading-none tabular-nums" />
         <span className={`mb-1.5 text-[15px] font-black ${up ? "text-yes" : "text-no"}`}>
           {up ? "▲" : "▼"} {Math.abs(Math.round(change * 100))}¢{" "}
           <span className="font-bold text-muted">{hover !== null ? "" : WORD[range]}</span>
         </span>
       </div>
-      <div ref={box} className="mt-3 h-[200px] w-full" onMouseLeave={() => setHover(null)}>
+      <div ref={box} className="mt-3 h-[260px] w-full" onMouseLeave={() => setHover(null)}>
         {points === null && historyKey && <div className="h-full animate-pulse rounded-2xl bg-card" />}
         {(points?.length ?? 0) < 2 && points !== null && (
           <div className="grid h-full place-items-center rounded-2xl border border-dashed border-edge text-[14px] text-muted">
